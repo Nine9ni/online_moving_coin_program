@@ -376,10 +376,6 @@
     .questionnaire-option { display: flex; align-items: center; gap: 12px; padding: 10px 8px; line-height: 1.5; cursor: pointer; border-radius: 4px; }
     .questionnaire-option:has(input:checked) { background: #e7efff; }
     .questionnaire-option input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; }
-    .questionnaire-numeric-options { display: flex; gap: 12px; flex-wrap: wrap; }
-    .questionnaire-numeric-options .questionnaire-option { border: 1px solid #ccc; padding: 12px; }
-    .questionnaire-scale { line-height: 1.7; margin-bottom: 28px; }
-    .questionnaire-scale p { margin: 0; }
     #questionnaire-submit-btn { margin-top: 8px; }
   </style>
 </head>
@@ -870,7 +866,7 @@
             "version": "blazhenkova_2016_pdf_28_items",
             "source": "VOSI QUESTIONNAIRE (1).pdf",
             "instructions": [
-                  "Try to imagine each of the items below to the best of your ability and then evaluate the vividness of your subjective mental imagery (pictures in your mind). For each of the items, please rate, on a scale from 1 to 5, the vividness of the evoked mental images. The scale is as follows:"
+                  "Try to imagine each of the items below to the best of your ability and then evaluate the vividness of your subjective mental imagery (pictures in your mind). For each of the items, please rate, on a scale from 1 to 5, the vividness of the evoked mental images."
             ],
             "options": [
                   "No image at all, you only “know” that you are thinking of the object",
@@ -878,13 +874,6 @@
                   "Moderately clear and vivid",
                   "Clear and reasonably vivid",
                   "Perfectly clear and vivid as normal vision"
-            ],
-            "scale": [
-                  "5 = ‘Perfectly clear and vivid as normal vision’;",
-                  "4 = ‘Clear and reasonably vivid’;",
-                  "3 = ‘Moderately clear and vivid’;",
-                  "2 = ‘Vague and dim’;",
-                  "1 = ‘No image at all, you only “know” that you are thinking of the object’"
             ],
             "groups": [],
             "items": [
@@ -1359,16 +1348,6 @@
         paragraph.textContent = text;
         instructions.appendChild(paragraph);
       });
-      if (definition.scale) {
-        const scale = document.createElement("div");
-        scale.className = "questionnaire-scale";
-        definition.scale.forEach((text) => {
-          const line = document.createElement("p");
-          line.textContent = text;
-          scale.appendChild(line);
-        });
-        instructions.appendChild(scale);
-      }
       const container = document.getElementById("questionnaire-items");
       container.replaceChildren();
       definition.items.forEach((item, index) => {
@@ -1386,18 +1365,21 @@
         legend.textContent = item.text;
         fieldset.appendChild(legend);
         const options = document.createElement("div");
-        if (id === "vosi") options.className = "questionnaire-numeric-options";
-        definition.options.forEach((text, optionIndex) => {
+        // Display most vivid first while preserving the original response values.
+        const orderedOptions = definition.options.map((text, optionIndex) => ({
+          text, value: optionIndex + 1
+        })).reverse();
+        orderedOptions.forEach(({ text, value }) => {
           const label = document.createElement("label");
           label.className = "questionnaire-option";
           const input = document.createElement("input");
           input.type = "radio";
           input.name = `questionnaire-item-${index + 1}`;
-          input.value = String(optionIndex + 1);
+          input.value = String(value);
           input.required = true;
-          input.setAttribute("aria-label", id === "vosi" ? `${optionIndex + 1}: ${text}` : text);
+          input.setAttribute("aria-label", text);
           const caption = document.createElement("span");
-          caption.textContent = id === "vosi" ? String(optionIndex + 1) : text;
+          caption.textContent = text;
           label.append(input, caption);
           options.appendChild(label);
         });
